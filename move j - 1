@@ -1,0 +1,46 @@
+import sys
+import time
+
+# Robot.so와 Robot.py 경로 추가
+sys.path.append("/home/ros/fr_sdk/fairino-python-sdk-main/linux/fairino")
+import Robot
+
+# RPC 연결
+robot = Robot.RPC('192.168.58.2')
+
+# Joint 위치 정의
+home_j = [90.0, -90.0, 90.0, -90.0, -90.0, 0.0]
+target_j1 = [90.0, -75.0, 115.0, -130.0, -90.0, 0.0]
+target_j2 = [90.0, -90.0, 90.0, -90.0, -90.0, 0.0]
+target_j3 = [60.0, -75.0, 115.0, -130.0, -90.0, 0.0]
+target_j4 = [60.0, -90.0, 90.0, -90.0, -90.0, 0.0]
+
+vel = 20.0
+tool = 0
+user = 0
+
+# 부드러운 곡선 이동: 단일 MoveJ + blendT 활용
+print("Moving Home -> Target 1")
+robot.MoveJ(joint_pos=target_j1, tool=tool, user=user, vel=vel, blendT=1.5)
+time.sleep(1)  # 안정 시간
+
+print("Moving Target 1 -> Target 2")
+robot.MoveJ(joint_pos=target_j2, tool=tool, user=user, vel=vel, blendT=1.5)
+time.sleep(1)
+
+print("Moving Target 2 -> Target 3")
+robot.MoveJ(joint_pos=target_j3, tool=tool, user=user, vel=vel, blendT=1.5)
+time.sleep(1)
+
+print("Moving Target 3 -> Target 4")
+robot.MoveJ(joint_pos=target_j4, tool=tool, user=user, vel=vel, blendT=1.5)
+time.sleep(1)
+
+
+print("Returning to Home")
+robot.MoveJ(joint_pos=home_j, tool=tool, user=user, vel=vel, blendT=1.5)
+time.sleep(1)
+
+# RPC 종료
+robot.CloseRPC()
+print("RPC connection closed.")
